@@ -23,7 +23,7 @@ app.whenReady().then(async()=>{
  await page("dev.chat.close();window.host.setConfig({taskAnimations:false});dev.capri.endAct(false);fixture.poses=[];dev.chat.open=true;void dev.chat.send('music')");await until('!!fixture.resolveMedia');await wait(1500);await page("fixture.resolveMedia({ok:true,verified:true,text:'disabled'});fixture.resolveMedia=null;void 0");await until('dev.chat.turn===0');assert.deepEqual(await page('fixture.poses'),[]);assert.equal(await page('fixture.cfg.watchScreen'),false);assert.equal(await page('fixture.cfg.lookAsked'),false);
  assert.ok(!errors.some(s=>s.includes('boot failed')),errors.join(';'));
 
- await page('dev.chat.close();dev.capri.endAct(false);void dev.chat.start()');await until('dev.chat.open&&!!dev.panel.current?.chat');
+ await page('dev.panel.hide();dev.chat.close();dev.capri.endAct(false)');await until('!dev.panel.leaving');await page('void dev.chat.start()');await until('dev.chat.open&&!!dev.panel.current?.chat');
  async function send(text,decision){await page('dev.capri.endAct(false);dev.chat.open=true;fixture.nextDecision='+JSON.stringify(decision)+';void dev.chat.send('+JSON.stringify(text)+')');}
  await send('Hello, what can you do?',{route:'chat',reply:'Hello, choom. I can help with your desktop.'});await until("dev.chat.turn===0&&!dev.panel.line.classList.contains('is-streaming')");assert.match(await page('dev.panel.line.textContent'),/Hello, choom/);
  for(const media of [{service:'spotify',action:'pause',collection:'current'},{service:'spotify',action:'next',collection:'current'},{service:'spotify',action:'previous',collection:'current'},{service:'spotify',action:'play',collection:'liked'},{service:'spotify',action:'play',collection:'playlist',query:'yo'}]){
