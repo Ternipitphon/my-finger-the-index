@@ -52,7 +52,7 @@ jobs:
             for(const name of names){
               if(!fs.statSync(name).isFile())continue;
               const unpacked=path.join(root,'resources/app.asar.unpacked',name);
-              const installed=name.startsWith('browser-extension/')?fs.readFileSync(path.join(root,'resources',name)):fs.existsSync(unpacked)?fs.readFileSync(unpacked):asar.extractFile(archive,name);
+              const installed=name.startsWith('browser-extension/')?fs.readFileSync(path.join(root,'resources',name)):fs.existsSync(unpacked)?fs.readFileSync(unpacked):asar.extractFile(archive,path.normalize(name));
               assert.deepEqual(installed,fs.readFileSync(name),name+' differs from immutable source tag');checked++;
             }
             const pkg=JSON.parse(asar.extractFile(archive,'package.json'));assert.equal(pkg.version,'0.8.25');
