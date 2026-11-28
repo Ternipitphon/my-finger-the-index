@@ -27,7 +27,9 @@ async function interpretMedia({text,previous=null,lang='th',request,signal,timeo
 }
 function validateMediaIntent(result,{text,previous=null}){
  const old=previousMedia(previous);
-  const media=result.media;if(!media||typeof media!=='object')throw Error('No media intent');
+  const input=result.media;if(!input||typeof input!=='object')throw Error('No media intent');
+  // Controls act only on the current player. Fill a missing schema field, never a named target.
+  const media=input.collection===undefined&&input.service==='spotify'&&['pause','next','previous'].includes(input.action)?{...input,collection:'current'}:input;
   // Names must come from the user's words or an explicitly continued media request.
   for(const key of ['query','artist'])if(media[key]!==undefined&&(typeof media[key]!=='string'||!media[key].trim()||media[key].length>300||!norm(text).includes(norm(media[key]))&&!(result.continuation===true&&norm(media[key])===norm(old?.[key]))))throw Error('Unspecified media name');
   const search=media.action==='search';
