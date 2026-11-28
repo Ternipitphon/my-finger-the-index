@@ -5,7 +5,7 @@ const result={ok:true,verified:true,audioVerified:false,backend:'windows-smtc',t
 const base={result,media:{action:'play'},config:{personalityStyle:'playful'},lang:'th'};
 const answer=speech=>async()=>JSON.stringify({speech});
 test('Thai and English AI write the whole uncertainty naturally, without mandatory disclaimer tokens',async()=>{
- const samples={th:[ 'weathergirl มาแล้ว choom! แต่ยังบอกไม่ได้ว่าเสียงออกทางลำโพงไหม','เปิด weathergirl ให้แล้วนะ ส่วนเสียงจากลำโพงเรายังเช็กไม่ได้','weathergirl เริ่มเล่นแล้ว แต่เรายังไม่แน่ใจเรื่องเสียงจากลำโพง'],en:[ 'weathergirl is rolling, choom. I can’t confirm what’s coming out of your speakers.','Started weathergirl for you. I’m not sure whether you can hear it.','weathergirl is playing. I can’t tell if your speakers are working.','weathergirl has started; your speaker output is still unverified.','Got weathergirl playing, choom. No idea if your speakers are actually spitting out the beat or just sitting there silent.']};
+ const samples={th:[ 'weathergirl มาแล้ว choom! แต่ยังบอกไม่ได้ว่าเสียงออกทางลำโพงไหม','เปิด weathergirl ให้แล้วนะ ส่วนเสียงจากลำโพงเรายังเช็กไม่ได้','weathergirl เริ่มเล่นแล้ว แต่เรายังไม่แน่ใจเรื่องเสียงจากลำโพง'],en:[ 'weathergirl is rolling, choom. I can’t confirm what’s coming out of your speakers.','Started weathergirl for you. I’m not sure whether you can hear it.','weathergirl is playing. I can’t tell if your speakers are working.','weathergirl has started; your speaker output is still unverified.','Good pick, choom — weathergirl. I’m unsure whether you can hear it.','Got weathergirl playing, choom. No idea if your speakers are actually spitting out the beat or just sitting there silent.']};
  for(const[lang,lines]of Object.entries(samples))for(const speech of lines){const narrate=createResultSpeaker();let calls=0;const r=await narrate({...base,lang,request:async messages=>{calls++;assert.match(messages[0].content,/personality|บุคลิก/);assert.match(messages[0].content,/NO required phrase/);assert.equal(JSON.parse(messages[1].content).track,result.track);return JSON.stringify({speech});}});assert.equal(r.text,speech,speech);assert.equal(r.speechGenerated,true,speech);assert.equal(calls,1);assert.equal(r.evidence,result.evidence);assert.equal(r.audioVerified,false);assert.equal(r.evidenceText,result.text);}
 });
 test('known names are preserved in either language, including names that mention sound',async()=>{
@@ -13,7 +13,7 @@ test('known names are preserved in either language, including names that mention
  const track='I Can Hear',r=await createResultSpeaker()({...base,lang:'en',result:{...result,track},request:answer('I Can Hear is playing. Speaker output is not verified.')});assert.equal(r.speechGenerated,true);assert.ok(r.text.includes(track));
 });
 test('false sound claims, missing uncertainty, invented names and malformed output do not reach speech',async()=>{
- for(const speech of ['เราได้ยิน weathergirl แล้ว แต่ยังไม่รู้เรื่องเสียงลำโพง','weathergirl is audible, but I cannot confirm speaker output.','I can hear weathergirl. Speaker output is not verified.','เพลงอื่นมาแล้ว แต่เสียงยังตรวจไม่ได้','weathergirl มาแล้ว','weathergirl {limit}']){const r=await createResultSpeaker()({...base,request:answer(speech)});assert.equal(r.speechGenerated,false,speech);assert.notEqual(r.text,speech);assert.equal(r.evidenceText,result.text);}
+ for(const speech of ['เราได้ยิน weathergirl แล้ว แต่ยังไม่รู้เรื่องเสียงลำโพง','weathergirl is audible, but I cannot confirm speaker output.','I can hear weathergirl. Speaker output is not verified.','เพลงอื่นมาแล้ว แต่เสียงยังตรวจไม่ได้','weathergirl มาแล้ว','weathergirl is queued up. I cannot confirm speaker sound.','weathergirl {limit}']){const r=await createResultSpeaker()({...base,request:answer(speech)});assert.equal(r.speechGenerated,false,speech);assert.notEqual(r.text,speech);assert.equal(r.evidenceText,result.text);}
  for(const raw of ['broken','{}'])assert.equal((await createResultSpeaker()({...base,request:async()=>raw})).speechSource,'local-fallback');
 });
 test('ordinary text/fenced JSON replies are accepted when facts and language are valid',async()=>{
@@ -49,4 +49,8 @@ test('actual IPC postprocessor returns AI speech in Thai/English and keeps a sin
  box.action=async()=>{actions++;return result;};vm.runInNewContext(code+'\nlocalizedHandle("media:run",action);',box);
  const r=await registered({sender},{id:7,media:{action:'play'}});assert.equal(r.text,speech);assert.equal(r.speechSource,'ai');assert.equal(models,1);assert.equal(actions,1);assert.equal(chats.size,0);assert.equal(r.evidence,result.evidence);
  }
+});
+
+test('normal title capitalization is canonicalized instead of discarding a valid AI answer',async()=>{
+ const r=await createResultSpeaker()({...base,lang:'en',request:answer('Weathergirl is playing, choom. I cannot confirm speaker sound.')});assert.equal(r.speechGenerated,true);assert.equal(r.text,'weathergirl is playing, choom. I cannot confirm speaker sound.');
 });
