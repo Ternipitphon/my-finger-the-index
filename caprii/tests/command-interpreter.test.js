@@ -7,8 +7,8 @@ test('semantic music and informational questions are distinct without command wo
  assert.equal((await call({route:'chat',confidence:.99,reply:'เพลงที่ถูกใจอยู่ใน Liked Songs'},{text:'พวกที่จิ้มหัวใจไว้อยู่ตรงไหน'})).route,'chat');
 });
 test('website capabilities use known destinations or a supplied full address, not invented URLs',async()=>{
- const r=await call({route:'website',confidence:.99,target:'youtube'},{text:'พาไปเว็บดูคลิปสีแดงหน่อย'});assert.equal(r.website.url,'https://www.youtube.com/');
- for(const target of ['YouTube','https://www.youtube.com/'])assert.equal((await call({route:'website',confidence:.99,target},{text:'พาไปเว็บดูคลิปสีแดงหน่อย'})).website.url,'https://www.youtube.com/');
+ const r=await call({route:'website',confidence:.99,target:'youtube',websiteAction:'open'},{text:'พาไปเว็บดูคลิปสีแดงหน่อย'});assert.equal(r.website.url,'https://www.youtube.com/');
+ for(const target of ['YouTube','https://www.youtube.com/'])assert.equal((await call({route:'website',confidence:.99,target,websiteAction:'open'},{text:'พาไปเว็บดูคลิปสีแดงหน่อย'})).website.url,'https://www.youtube.com/');
  const url='https://example.org/search?q=hello&x=1#result';assert.equal((await call({route:'website',confidence:.99,target:url},{text:'อยากไป '+url})).website.url,url);
  for(const target of ['https://invented.example','javascript:alert(1)','https://u:p@example.org'])assert.equal((await call({route:'website',confidence:.99,target},{text:'เปิดร้านแมวบิน'})).route,'clarify');
 });

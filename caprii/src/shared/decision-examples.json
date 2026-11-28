@@ -135,5 +135,79 @@
         "ambiguous": false
       }
     }
+  },
+  {
+    "input": "Open YouTube and search for limbus",
+    "result": {
+      "route": "media",
+      "confidence": 1,
+      "media": {
+        "service": "youtube",
+        "action": "search",
+        "query": "limbus"
+      }
+    }
+  },
+  {
+    "input": "เปิด YouTube แล้วค้นหา limbus",
+    "result": {
+      "route": "media",
+      "confidence": 1,
+      "media": {
+        "service": "youtube",
+        "action": "search",
+        "query": "limbus"
+      }
+    }
+  },
+  {
+    "input": "Play my liked songs",
+    "result": {
+      "route": "media",
+      "confidence": 1,
+      "media": {
+        "service": "spotify",
+        "action": "play",
+        "collection": "liked"
+      }
+    }
+  },
+  {
+    "input": "เล่นเพลงที่กดชอบ",
+    "result": {
+      "route": "media",
+      "confidence": 1,
+      "media": {
+        "service": "spotify",
+        "action": "play",
+        "collection": "liked"
+      }
+    }
+  },
+  {
+    "input": "Play the playlist yo",
+    "result": {
+      "route": "media",
+      "confidence": 1,
+      "media": {
+        "service": "spotify",
+        "action": "play",
+        "collection": "playlist",
+        "query": "yo"
+      }
+    }
+  },
+  {
+    "input": "เล่นเพลย์ลิสต์ yo",
+    "result": {
+      "route": "media",
+      "confidence": 1,
+      "media": {
+        "service": "spotify",
+        "action": "play",
+        "collection": "playlist",
+        "query": "yo"
+      }
+    }
   }
 ]

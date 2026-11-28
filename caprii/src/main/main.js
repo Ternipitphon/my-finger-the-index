@@ -462,7 +462,7 @@ function rebuildTray() {
         { label: t.apiKey, click: () => sendCommand('setupKey') },
       ],
     },
-    {id:'caprii-spotify-desktop',label:resolveLang(cfg.lang)==='en'?'Control current music in the Spotify Windows app':ui('เล่นต่อ/หยุด/ข้ามผ่านแอป Spotify บน Windows'),type:'checkbox',enabled:process.platform==='win32',checked:cfg.spotifyDesktop!==false,click:item=>updateConfig({spotifyDesktop:item.checked})},
+    {id:'caprii-spotify-desktop',label:resolveLang(cfg.lang)==='en'?'Use Spotify Windows for music and library playback':'ใช้แอป Spotify Windows เล่นเพลงและคลังเพลง',type:'checkbox',enabled:process.platform==='win32',checked:cfg.spotifyDesktop!==false,click:item=>updateConfig({spotifyDesktop:item.checked})},
     {id:'caprii-spotify-auto',label:resolveLang(cfg.lang)==='en'?'Play music automatically when opening Spotify':ui('เล่นเพลงอัตโนมัติเมื่อเปิด Spotify'),type:'checkbox',checked:cfg.spotifyAutoPlay!==false,click:item=>updateConfig({spotifyAutoPlay:item.checked})},
     { id:'caprii-idle-chatter',label:resolveLang(cfg.lang)==='en'?'Idle small talk':ui('พูดเล่นตอนว่าง'),type:'checkbox',checked:cfg.idleChatter===true,click:item=>updateConfig({idleChatter:item.checked}) },
     { id:'caprii-wander', label: t.wander, type: 'checkbox', checked: cfg.wander, click: (item) => updateConfig({ wander: item.checked }) },
@@ -1129,10 +1129,11 @@ function registerIpc() {
     try{
       let lastProgress='';
       const onProgress=text=>{if(text===lastProgress)return;lastProgress=text;overlay?.webContents.send('chat:delta',{id:request.id,text,kind:'status'});};
-      const nativeRequested=media.player==='desktop'||process.platform==='win32'&&config.load().spotifyDesktop!==false&&(media.collection==='current'||media.collection==='track'&&media.query&&!media.url)&&media.player!=='web'&&request.autoOpen!==true;
+      const nativeRequested=media.player==='desktop'||process.platform==='win32'&&config.load().spotifyDesktop!==false&&(media.collection==='current'||media.collection==='track'&&media.query&&!media.url||media.action==='play'&&['liked','playlist'].includes(media.collection))&&media.player!=='web'&&request.autoOpen!==true;
       if(nativeRequested){
+        if(media.action==='play'&&['liked','playlist'].includes(media.collection))return await require('./windows-spotify-library').playWindowsSpotifyCollection({collection:media.collection,query:media.query,url:media.url,lang:resolveLang(config.load().lang),signal,onProgress,open:uri=>shell.openExternal(uri)});
         if(media.collection==='track'&&media.action==='play'&&media.query&&!media.url)return await require('./windows-spotify-search').searchWindowsSpotify({query:media.query,artist:media.artist,lang:resolveLang(config.load().lang),signal,onProgress,open:uri=>shell.openExternal(uri)});
-        if(media.collection!=='current')return{ok:false,verified:false,text:ui('แอป Spotify บน Windows รองรับเล่นต่อ หยุด ข้าม เพลงก่อนหน้า และทดลองค้นชื่อเพลงพร้อมศิลปิน การเลือกเพลย์ลิสต์ Liked Songs หรือ URL เพลงยังใช้เว็บ')};
+        if(media.collection!=='current')return{ok:false,verified:false,text:resolveLang(config.load().lang)==='en'?'This media target is not supported by the Spotify Windows driver.':'ตัวเล่น Spotify Windows ยังไม่รองรับเป้าหมายนี้'};
         return await require('./windows-spotify').runWindowsSpotify({action:media.action,lang:resolveLang(config.load().lang),signal,onProgress,open:()=>shell.openExternal('spotify:')});
       }
       spotifyConnecting=true;
