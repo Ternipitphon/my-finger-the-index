@@ -27,8 +27,11 @@ jobs:
           $url = 'https://github.com/Ternipitphon/my-finger-the-index/releases/download/v0.8.25/'
           $binary = Join-Path $env:RUNNER_TEMP 'Caprii-Agent-Setup-0.8.25.exe'
           Invoke-WebRequest ($url + 'Caprii-Agent-Setup-0.8.25.exe') -OutFile $binary
-          $sums = (Invoke-WebRequest ($url + 'SHA256SUMS.txt')).Content
+          $sumFile = Join-Path $env:RUNNER_TEMP 'Caprii-SHA256SUMS.txt'
+          Invoke-WebRequest ($url + 'SHA256SUMS.txt') -OutFile $sumFile
+          $sums = Get-Content -Path $sumFile -Raw
           $expected = (($sums -split "`n" | Where-Object { $_ -match 'Caprii-Agent-Setup-0.8.25.exe' }) -split '\s+')[0]
+          if (!$expected) { throw 'Installer checksum entry missing' }
           if ((Get-FileHash $binary -Algorithm SHA256).Hash.ToLower() -ne $expected.ToLower()) { throw 'Installer checksum mismatch' }
           $destination = Join-Path $env:RUNNER_TEMP 'CapriiInstallVerify'
           $p = Start-Process -FilePath $binary -ArgumentList @('/S', ('/D=' + $destination)) -Wait -PassThru
