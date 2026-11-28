@@ -35,3 +35,7 @@ test('real-model English control payload with omitted collection targets current
  assert.throws(()=>validateMediaIntent({media:{service:'spotify',action:'play'}},{text:'Play weathergirl'}));
  assert.throws(()=>validateMediaIntent({media:{service:'spotify',action:'play',collection:'track',query:'invented'}},{text:'Play weathergirl'}));
 });
+
+test('a new English OS profile using auto selects the actual English language in the menu',()=>{
+ const f=createMenuFixture({lang:'en',overrides:{lang:'auto'},environment:{resolveLang:()=> 'en'}}),items=walk(f.organized);assert.equal(items.find(x=>x.id==='caprii-language-en').checked,true);assert.equal(items.find(x=>x.id==='caprii-language-th').checked,false);assert.equal(items.find(x=>x.id==='caprii-language-th').label,'Thai — ไทย');assert.equal(f.cfg.lang,'auto');
+});

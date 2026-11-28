@@ -1,5 +1,7 @@
 Caprii 0.8.25 — English user acceptance
 
+Auto language profiles now show the actual resolved OS language as selected in the menu. Validated pause/next/previous intents may omit collection and still safely target current; named targets remain required. Connected-page model guidance now explicitly selects DOM observation.
+
 Fixed untranslated concatenated pairing/model/agent consent instructions, task event action/status labels, local input diagnostic UI, attachment markers and image validation errors. Live task language changes now also refresh tool names. User paths, song names, tab titles and pairing values remain unchanged. Permission order and cancellation remain unchanged.
 
 Added an actual English application-renderer user journey with local preload/model fixtures: chat, music controls/collections, YouTube search URL, clarification without execution, tool failure, public-web/selected-tab/desktop dispatch, and an attachment with a Thai filename. Added English pairing dialog, popup origin denial, task action/status matrix, diagnostic cancel and image error regression tests. Expanded Windows CI to image attachment UI and native desktop input.

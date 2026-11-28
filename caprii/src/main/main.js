@@ -520,7 +520,7 @@ function rebuildTray() {
     },
     {
       id:'caprii-language', label: t.lang,
-      submenu: require('./language').languageMenu(cfg.lang, lang=>updateConfig({lang})),
+      submenu: require('./language').languageMenu(resolveLang(cfg.lang), lang=>updateConfig({lang})),
     },
     {
       id:'caprii-startup', label: t.startup,
