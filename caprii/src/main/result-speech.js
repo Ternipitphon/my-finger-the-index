@@ -40,6 +40,9 @@ function fallbackSpeech(result,action,lang,style,index){
   next:[`เปลี่ยนเป็น ${name} แล้ว${playful?' choom':warm?'นะ':''}`,`ข้ามมา ${name} ให้แล้ว`, `เพลงถัดไปคือ ${name}${playful?' choom':''}`],
   previous:[`ย้อนให้แล้ว${playful?' choom':''} ตอนนี้เป็น ${name}`,`กลับมาที่ ${name} แล้ว${warm?'นะ':''}`,`กดเพลงก่อนหน้าให้แล้ว${playful?' choom':''} — ${name}`]
  };
+ if(action==='play'&&result.evidence?.alreadyPlaying===true){
+  lines.play=lang==='en'?[`${name} is already playing${playful?', choom':''}. I can’t confirm speaker sound.`,`${name} is still playing. I’m not sure whether you can hear it.`,`${playful?'That one is on already — ':''}${name} is playing. Speaker output is unverified.`]:[`${name} กำลังเล่นอยู่แล้ว${playful?' choom':''} แต่เรายังยืนยันเสียงลำโพงไม่ได้`,`${name} ยังเล่นอยู่ ส่วนเสียงจากลำโพงเรายังเช็กไม่ได้`,`${name} เล่นอยู่แล้วนะ แต่เราไม่รู้ว่าเสียงออกทางลำโพงไหม`];
+ }
  return lines[action][index%lines[action].length];
 }
 function createResultSpeaker(){

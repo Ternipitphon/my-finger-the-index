@@ -54,3 +54,7 @@ test('actual IPC postprocessor returns AI speech in Thai/English and keeps a sin
 test('normal title capitalization is canonicalized instead of discarding a valid AI answer',async()=>{
  const r=await createResultSpeaker()({...base,lang:'en',request:answer('Weathergirl is playing, choom. I cannot confirm speaker sound.')});assert.equal(r.speechGenerated,true);assert.equal(r.text,'weathergirl is playing, choom. I cannot confirm speaker sound.');
 });
+
+test('an already-playing track is not described as restarted by an offline reaction',async()=>{
+ const r=await createResultSpeaker()({...base,lang:'en',result:{...result,evidence:{...result.evidence,alreadyPlaying:true}},request:async()=>{throw Error('offline');}});assert.match(r.text,/already playing/);assert.doesNotMatch(r.text,/started|restarted/);assert.equal(r.evidence.alreadyPlaying,true);
+});
