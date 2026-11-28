@@ -1,0 +1,9 @@
+Caprii 0.8.26 — Natural Thai and English result speech
+
+AI can now write the complete verified music response, including the uncertainty in its own words. Removed mandatory {limit} tokens/fixed disclaimer insertion, accepted valid plain/fenced responses, expanded truthful language validation (including real model wording), and increased the presentation deadline from 5 to 15 seconds. Recent phrasing is de-identified and remembered only briefly to discourage repetition.
+
+Verified pause/next/previous results can also be narrated. Failed/unverified results remain unchanged. If the model is unavailable, returns unsafe/incomplete wording, repeats itself or times out, a rotating personality-aware truthful fallback replaces the rigid backend log. The original tool text remains evidenceText; speechSource/speechFallbackReason distinguish AI from local fallback. Cancellation discards narration without another action.
+
+No new media action, screen capture or permission grant. One extra model request per narrated result; API cost depends on the configured provider. Speaker output remains unknown even when Spotify reports Playing.
+
+Regression tests include actual Thai/English Chat/Panel and speech-text delivery with the real narration module, varied AI/fallback replies, real IPC postprocessing, a six-second response, cancellation, sound hallucinations, track preservation, controls and de-identified phrasing. Windows CI now installs and compares the built installer before publishing. UI/model/account fixtures do not verify a real Spotify account or speaker audio.

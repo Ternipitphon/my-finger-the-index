@@ -1,6 +1,6 @@
 {
   "name": "capri-desktop",
-  "version": "0.8.25",
+  "version": "0.8.26",
   "description": "Caprii: Thai/English desktop and project AI agent with confirmed tools, bounded chat, browser automation and Windows controls.",
   "author": "mochiiwuff",
   "repository": "github:mochiiwuff/capri-desktop",
@@ -42,7 +42,8 @@
     "test:spotify-search-ui": "electron scripts/spotify-search-ui-smoke.cjs",
     "test:task-animations": "electron scripts/task-animation-smoke.cjs",
     "test:english-ui": "electron scripts/task-animation-smoke.cjs --english",
-    "test:english-journey": "electron scripts/english-user-smoke.cjs"
+    "test:english-journey": "electron scripts/english-user-smoke.cjs",
+    "test:result-speech": "electron scripts/result-speech-smoke.cjs"
   },
   "keywords": [
     "claude-code",

@@ -19,8 +19,9 @@ const dialog=uiCatalog.localizeDialog(nativeDialog,()=>resolveLang(config.load()
 function localizedHandle(channel,handler){return ipcMain.handle(channel,async(...args)=>{const r=await handler(...args);if(!r||typeof r!=='object'||Array.isArray(r))return r;const output={...r};if(typeof r.error==='string')output.error=uiMessage(r.error);if(channel==='media:run'&&typeof r.text==='string'){
  output.text=uiMessage(r.text);
  const event=args[0],request=args[1]||{},cfg=config.load();
- if(event.sender===overlay?.webContents&&output.ok&&output.verified&&(request.media?.action==='play'||request.autoOpen===true)&&!chats.size){
+ if(event.sender===overlay?.webContents&&output.ok&&output.verified&&(['play','pause','next','previous'].includes(request.media?.action)||request.autoOpen===true)&&!chats.size){
   const controller=new AbortController();chats.set(request.id,controller);
+  overlay.webContents.send('chat:delta',{id:request.id,text:resolveLang(cfg.lang)==='en'?'Wrapping that up…':'กำลังสรุปให้…',kind:'status'});
   try{return await require('./result-speech').resultSpeech({result:output,media:request.media||{action:'play'},config:cfg,lang:resolveLang(cfg.lang),signal:controller.signal,request:(messages,signal)=>llm.chat(cfg.provider,llmConfig(cfg),{model:pickModel(cfg),messages,jsonMode:true},()=>{},signal)});}
   finally{if(chats.get(request.id)===controller)chats.delete(request.id);}
  }
