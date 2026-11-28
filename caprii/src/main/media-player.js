@@ -31,7 +31,7 @@ async function runSpotify({request,lang='th',browser,signal,onProgress=()=>{},sl
      if(!observed.playing&&(!observed.localAudio||observed.localAudio.paused)&&Number.isFinite(observed.position)&&observed.position===last)stable++;else stable=0;
      last=observed.position;
      if(stable>=2)return{ok:true,verified:true,text:ui('ตัวเล่น Spotify แสดงว่าหยุดแล้ว และเวลาเพลงหยุดเดิน'),...details()};
-    }else if(observed.track&&(observed.trackUrl&&observed.trackUrl!==before.trackUrl||observed.track!==before.track))return{ok:true,verified:true,text:'ตัวเล่น Spotify เปลี่ยนเป็น '+observed.track,...details()};
+    }else if(observed.track&&(observed.trackUrl&&observed.trackUrl!==before.trackUrl||observed.track!==before.track))return{ok:true,verified:true,text:ui('ตัวเล่น Spotify เปลี่ยนเป็น ')+observed.track,...details()};
     else if(r.action==='previous'&&observed.position<before.position-1)return{ok:true,verified:true,text:ui('ตัวเล่น Spotify เริ่มเพลงปัจจุบันใหม่'),...details()};
    }
    return{ok:false,verified:false,text:ui('ส่งคำสั่งควบคุมแล้ว แต่สถานะตัวเล่นยังไม่เปลี่ยนตาม จึงไม่กดซ้ำอัตโนมัติ'),clicked};
@@ -94,12 +94,12 @@ async function runSpotify({request,lang='th',browser,signal,onProgress=()=>{},sl
     clicked=clicked||retry.clicked===true;baseline=null;continue;
    }
    if(observed.playing&&(observed.track||r.collection==='current'&&hasCurrentItem(observed))&&correct&&Number.isFinite(observed.position)){
-    if(baseline&&baseline.documentId===observed.documentId&&baseline.kind===observed.positionKind&&normalize(baseline.track)===normalize(observed.track)&&observed.position>baseline.position&&observed.tabAudio?.audible!==false)return{ok:true,verified:true,audioVerified:observed.tabAudio?.audible===true,recoveryAttempted:recovered,trackNameRead:!!observed.track,text:'ตัวเล่น Spotify แสดงว่ากำลังเล่น '+(observed.track||ui('เพลงที่ค้างอยู่ (ยังอ่านชื่อเพลงไม่ได้)'))+' และเวลาเพลงเดินแล้ว'+(observed.tabAudio?.audible===true?ui(' Chrome รายงานเสียงจากแท็บนี้ แต่ยังตรวจเสียงลำโพงไม่ได้'):ui(' ยังตรวจเสียงจากแท็บไม่ได้')),...details(),collection:r.collection,evidence:{playing:true,positionBefore:baseline.position,positionAfter:observed.position,kind:observed.positionKind}};
+    if(baseline&&baseline.documentId===observed.documentId&&baseline.kind===observed.positionKind&&normalize(baseline.track)===normalize(observed.track)&&observed.position>baseline.position&&observed.tabAudio?.audible!==false)return{ok:true,verified:true,audioVerified:observed.tabAudio?.audible===true,recoveryAttempted:recovered,trackNameRead:!!observed.track,text:ui('ตัวเล่น Spotify แสดงว่ากำลังเล่น ')+(observed.track||ui('เพลงที่ค้างอยู่ (ยังอ่านชื่อเพลงไม่ได้)'))+ui(' และเวลาเพลงเดินแล้ว')+(observed.tabAudio?.audible===true?ui(' Chrome รายงานเสียงจากแท็บนี้ แต่ยังตรวจเสียงลำโพงไม่ได้'):ui(' ยังตรวจเสียงจากแท็บไม่ได้')),...details(),collection:r.collection,evidence:{playing:true,positionBefore:baseline.position,positionAfter:observed.position,kind:observed.positionKind}};
     baseline={documentId:observed.documentId,position:observed.position,kind:observed.positionKind,track:observed.track};
    }else baseline=null;
   }
   if(observed.tabAudio?.audible===false&&observed.playing)return{ok:false,verified:false,audioVerified:false,recoveryAttempted:recovered,code:'silent_playback',text:ui('เวลาเพลงเดิน แต่ Chrome ยังไม่พบเสียงจากแท็บนี้ ตรวจอุปกรณ์ This web browser, เสียงแท็บ และ Volume Mixer หาก Chrome บล็อก autoplay ให้กด Play ในเว็บครั้งแรก')};
-  return{ok:false,verified:false,text:(clicked?ui('ส่งคำสั่งเล่นแล้ว'):ui('ตัวเล่นมีสถานะเล่นอยู่'))+' แต่ยังไม่พบหลักฐานว่าเวลาเพลงเดิน จึงยังไม่ยืนยันว่าเล่นสำเร็จ ไม่กดซ้ำอัตโนมัติ'+(observed.alerts?' ข้อความจาก Spotify: '+observed.alerts:'')};
+  return{ok:false,verified:false,text:(clicked?ui('ส่งคำสั่งเล่นแล้ว'):ui('ตัวเล่นมีสถานะเล่นอยู่'))+ui(' แต่ยังไม่พบหลักฐานว่าเวลาเพลงเดิน จึงยังไม่ยืนยันว่าเล่นสำเร็จ ไม่กดซ้ำอัตโนมัติ')+(observed.alerts?ui(' ข้อความจาก Spotify: ')+observed.alerts:'')};
  }catch(error){if(signal?.aborted)throw error;return{ok:false,verified:false,text:require('../renderer/js/ui-catalog').message(error.message,lang)+(clicked?ui(' — มีการส่งคำสั่งเล่นไปแล้ว แต่ยังไม่ยืนยันผล'):''),clicked};}
 }
 module.exports={validateMedia,destination,runSpotify};
