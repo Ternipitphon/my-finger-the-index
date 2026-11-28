@@ -43,7 +43,7 @@ test('a valid model reply after six seconds is no longer thrown away by the old 
 });
 test('actual IPC postprocessor returns AI speech in Thai/English and keeps a single media action',async()=>{
  const source=fs.readFileSync(path.join(__dirname,'../src/main/main.js'),'utf8'),code=source.slice(source.indexOf('function localizedHandle('),source.indexOf('const { TRAY, LANGS }'));
- for(const lang of ['th','en']){let registered,models=0,actions=0;const sender={send(){}},chats=new Map(),speech=lang==='en'?'weathergirl is rolling. I can’t confirm speaker sound.':'weathergirl เริ่มเล่นแล้ว แต่ยังยืนยันเสียงลำโพงไม่ได้';
+ for(const lang of ['th','en']){let registered,models=0,actions=0;const sender={send(){if(lang==='th')throw Error('Fixture status delivery unavailable');}},chats=new Map(),speech=lang==='en'?'weathergirl is rolling. I can’t confirm speaker sound.':'weathergirl เริ่มเล่นแล้ว แต่ยังยืนยันเสียงลำโพงไม่ได้';
  const box={ipcMain:{handle:(_,f)=>registered=f},uiMessage:v=>v,config:{load:()=>({lang,provider:'gemini',personalityStyle:'playful'})},overlay:{webContents:sender},chats,AbortController,resolveLang:x=>x,llmConfig:x=>x,pickModel:()=> 'fixture-model',llm:{chat:async()=>{models++;return JSON.stringify({speech});}},require:n=>{assert.equal(n,'./result-speech');return{resultSpeech:createResultSpeaker()};}};
  // Register a handler from the real wrapper with an observable media counter.
  box.action=async()=>{actions++;return result;};vm.runInNewContext(code+'\nlocalizedHandle("media:run",action);',box);
