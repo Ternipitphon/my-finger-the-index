@@ -342,7 +342,7 @@ function rebuildTray() {
     {id:'caprii-extension',label:ui('เปิดโฟลเดอร์ส่วนขยาย Chrome'),click:()=>shell.openPath(app.isPackaged?path.join(process.resourcesPath,'browser-extension'):path.join(__dirname,'../../browser-extension'))},
     {id:'caprii-forget-chrome',label:resolveLang(cfg.lang)==='en'?'Forget Chrome pairing…':ui('ลืมการจับคู่ Chrome…'),click:async()=>{const answer=await dialog.showMessageBox({type:'question',message:ui('ลืมการจับคู่ Chrome?'),detail:ui('ส่วนขยายที่จำไว้จะเชื่อมกลับไม่ได้จนกว่าจะจับคู่ใหม่'),buttons:[ui('ยกเลิก'),ui('ลืมการจับคู่')],defaultId:0,cancelId:0});if(answer.response!==1)return;try{await chromeBroker.revoke();}catch(err){await dialog.showMessageBox({type:'error',message:ui('ยังลืมการจับคู่ไม่ได้'),detail:err.message});}}},
     {id:'caprii-pair',label:ui('เชื่อมแท็บ Chrome…'),click:async()=>{
-      try{const info=await chromeBroker.start();const selected=chromeBroker.status();await captureQueue;privateCaptureDialog++;let answer;try{answer=await dialog.showMessageBox({type:'info',message:ui('เชื่อมส่วนขยาย Caprii กับแท็บ Chrome ที่คุณเลือก'),detail:'ใช้เมนู เปิดโฟลเดอร์ส่วนขยาย Chrome แล้วติดตั้งผ่าน chrome://extensions (Load unpacked)\nเปิดแท็บที่ต้องการ คลิกส่วนขยาย แล้ววางรหัสนี้และกดอนุญาตให้ใช้แท็บนี้\n\n'+info.code+'\n\n'+(selected.connected?(selected.responsive?ui('แท็บตอบรับอยู่: '):ui('มีการอนุญาตแท็บไว้ แต่กำลังรอสัญญาณ: '))+selected.title:ui('ยังไม่ได้เชื่อมแท็บ'))+'\nจับคู่ครั้งแรกครั้งเดียว เปิดโหมดจำ Chrome ในส่วนขยายแล้วเปิดแอปใหม่จะเชื่อมกลับเอง รหัสนี้ไม่ใช่คีย์ Gemini',buttons:[ui('ปิด'),ui('คัดลอกรหัส')],defaultId:0,cancelId:0});}finally{privateCaptureDialog--;}if(answer.response===1)require('electron').clipboard.writeText(info.code);}catch(err){await dialog.showMessageBox({type:'error',message:ui('เปิดการเชื่อม Chrome ไม่สำเร็จ'),detail:err.message});}
+      try{const info=await chromeBroker.start();const selected=chromeBroker.status();await captureQueue;privateCaptureDialog++;let answer;try{answer=await dialog.showMessageBox({type:'info',message:ui('เชื่อมส่วนขยาย Caprii กับแท็บ Chrome ที่คุณเลือก'),detail:ui('ใช้เมนู เปิดโฟลเดอร์ส่วนขยาย Chrome แล้วติดตั้งผ่าน chrome://extensions (Load unpacked)\nเปิดแท็บที่ต้องการ คลิกส่วนขยาย แล้ววางรหัสนี้และกดอนุญาตให้ใช้แท็บนี้\n\n')+info.code+'\n\n'+(selected.connected?(selected.responsive?ui('แท็บตอบรับอยู่: '):ui('มีการอนุญาตแท็บไว้ แต่กำลังรอสัญญาณ: '))+selected.title:ui('ยังไม่ได้เชื่อมแท็บ'))+ui('\nจับคู่ครั้งแรกครั้งเดียว เปิดโหมดจำ Chrome ในส่วนขยายแล้วเปิดแอปใหม่จะเชื่อมกลับเอง รหัสนี้ไม่ใช่คีย์ Gemini'),buttons:[ui('ปิด'),ui('คัดลอกรหัส')],defaultId:0,cancelId:0});}finally{privateCaptureDialog--;}if(answer.response===1)require('electron').clipboard.writeText(info.code);}catch(err){await dialog.showMessageBox({type:'error',message:ui('เปิดการเชื่อม Chrome ไม่สำเร็จ'),detail:err.message});}
     }},
     {id:'caprii-speech',label:resolveLang(cfg.lang)==='en'?'Read dialogue aloud (English voice)':ui('อ่านบทพูดด้วยเสียงไทย'),type:'checkbox',checked:cfg.speechThai===true,click:item=>updateConfig({speechThai:item.checked})},
     { id:'caprii-auto-actions', label:ui('โหมดไม่ถาม: จอ/เว็บ/เปิดไฟล์และโปรแกรม (จนปิด Caprii)'), type:'checkbox', checked:automaticActions, click:item=>{
@@ -353,7 +353,7 @@ function rebuildTray() {
     { id:'caprii-desktop-test', label: ui('ทดสอบเมาส์และการพิมพ์'), enabled: process.platform === 'win32', click: async () => {
       if (chats.size) { await dialog.showMessageBox({ message: ui('หยุดงานปัจจุบันก่อนเริ่มทดสอบ') }); return; }
       const controller = new AbortController(); chats.set('selftest', controller);
-      try { await require('./desktop-self-test').desktopSelfTest({ BrowserWindow, screen, desktopCapturer, dialog, signal: controller.signal }); }
+      try { await require('./desktop-self-test').desktopSelfTest({ BrowserWindow, screen, desktopCapturer, dialog, lang:resolveLang(config.load().lang), signal: controller.signal }); }
       catch (err) { await dialog.showMessageBox({ type: 'error', message: ui('ทดสอบไม่สำเร็จ'), detail: err.message }); }
       finally { chats.delete('selftest'); }
     } },
@@ -415,7 +415,7 @@ function rebuildTray() {
       ],
     },
     {id:'caprii-task-window',label:ui('แสดงหน้าต่างติดตามงาน'),type:'checkbox',checked:cfg.showTaskWindow===true,click:item=>updateConfig({showTaskWindow:item.checked})},
-    {id:'caprii-reach',label:ui('Agent Reach: ตรวจความพร้อม'),click:async()=>{try{const r=await require('./agent-reach').createReach({packaged:app.isPackaged,resourcesPath:process.resourcesPath}).status(AbortSignal.timeout(10000));await dialog.showMessageBox({message:ui('Agent Reach พร้อมใช้งาน'),detail:'รุ่น '+r.version+' — อ่านเว็บ ค้นข้อมูล และคำบรรยาย YouTube แบบสาธารณะ ไม่คัดลอกบัญชีและไม่ถอดเสียงแบบมีค่าใช้จ่าย'});}catch(err){await dialog.showMessageBox({type:'error',message:ui('Agent Reach ยังไม่พร้อม'),detail:err.message});}}},
+    {id:'caprii-reach',label:ui('Agent Reach: ตรวจความพร้อม'),click:async()=>{try{const r=await require('./agent-reach').createReach({packaged:app.isPackaged,resourcesPath:process.resourcesPath}).status(AbortSignal.timeout(10000));await dialog.showMessageBox({message:ui('Agent Reach พร้อมใช้งาน'),detail:ui('รุ่น ')+r.version+ui(' — อ่านเว็บ ค้นข้อมูล และคำบรรยาย YouTube แบบสาธารณะ ไม่คัดลอกบัญชีและไม่ถอดเสียงแบบมีค่าใช้จ่าย')});}catch(err){await dialog.showMessageBox({type:'error',message:ui('Agent Reach ยังไม่พร้อม'),detail:err.message});}}},
     {id:'caprii-model-profile',label:ui('โหมดคุณภาพโมเดล'),submenu:[
       {label:ui('เลือกโมเดลเอง'),type:'radio',checked:!cfg.modelProfile||cfg.modelProfile==='manual',click:()=>updateConfig({modelProfile:'manual'})},
       ...[['speed',ui('รวดเร็ว — Flash Lite')],['balanced',ui('สมดุล — Flash ที่ไม่ใช่ Lite')],['quality',ui('คุณภาพสูง — Pro ถ้ามีใน API')]].map(([profile,label])=>({id:'caprii-profile-'+profile,label,type:'radio',checked:cfg.modelProfile===profile,enabled:cfg.provider==='gemini'&&!!chatModels?.length,click:()=>chooseModelProfile(profile)})),
@@ -572,7 +572,7 @@ async function chooseModelProfile(profile){
   if(cfg.provider!=='gemini'||!model){await dialog.showMessageBox({message:ui('ไม่พบโมเดลสำหรับโหมดนี้ในรายชื่อ API'),detail:ui('เลือกผู้ให้บริการ Gemini และตรวจรายชื่อโมเดลก่อน รายชื่อไม่ได้ยืนยันสิทธิ์หรือโควตาในการตอบจริง')});rebuildTray();return;}
   const controller=new AbortController();chats.set('model-profile',controller);
   try{
-    const answer=await dialog.showMessageBox(overlay,{type:'question',message:ui('ทดสอบและใช้โมเดลนี้?'),detail:model+'\n\nจะส่งคำถามทดสอบสั้นหนึ่งครั้งก่อนบันทึก การเรียก API อาจใช้โควตาหรือคิดค่าบริการตามบัญชี และสิทธิ์ Gemini บนเว็บไม่ใช่สิทธิ์ API โมเดลนี้ไม่รับประกันว่าทำงานเหมือน Gemini บนเว็บทุกอย่าง',buttons:[ui('ยกเลิก'),ui('ทดสอบแล้วใช้')],defaultId:0,cancelId:0,signal:controller.signal});
+    const answer=await dialog.showMessageBox(overlay,{type:'question',message:ui('ทดสอบและใช้โมเดลนี้?'),detail:model+ui('\n\nจะส่งคำถามทดสอบสั้นหนึ่งครั้งก่อนบันทึก การเรียก API อาจใช้โควตาหรือคิดค่าบริการตามบัญชี และสิทธิ์ Gemini บนเว็บไม่ใช่สิทธิ์ API โมเดลนี้ไม่รับประกันว่าทำงานเหมือน Gemini บนเว็บทุกอย่าง'),buttons:[ui('ยกเลิก'),ui('ทดสอบแล้วใช้')],defaultId:0,cancelId:0,signal:controller.signal});
     if(answer.response!==1)return;
     const result=await require('./chat-runner').runChat({models:[model],signal:controller.signal,timeoutMs:profile==='quality'?60000:30000,maxAttempts:1,request:(chosen,_delta,signal)=>llm.chat(cfg.provider,llmConfig(cfg),{model:chosen,messages:[{role:'system',content:ui('ตอบเป็นภาษาไทยสั้น ๆ')},{role:'user',content:ui('ตอบว่าพร้อมใช้งาน เป็นภาษาไทย')}]},()=>{},signal)});
     if(!(resolveLang(cfg.lang)==='en'?/[A-Za-z]/:/[\u0e00-\u0e7f]/).test(result.text))throw Error(ui('โมเดลยังไม่ตอบภาษาไทยตามการทดสอบ'));
@@ -824,7 +824,7 @@ function registerIpc() {
       const consent = automaticActions ? {response:1} : await dialog.showMessageBox(overlay, {
         type: 'question', buttons: scope==='public-web'?[ui('ยกเลิก'),ui('อ่านเว็บสาธารณะ')]:scope==='selected-tab'?[ui('ยกเลิก'),ui('อ่าน/กรอกแท็บที่เชื่อม')]:[ui('ยกเลิก'), ui('ทำงานบนจอ/เว็บ'), ui('เลือกโฟลเดอร์โปรเจกต์')], defaultId: 0, cancelId: 0, signal,
         message: ui('เริ่มงาน Agent แบบไหน?'),
-        detail: 'คำสั่งและข้อมูลที่คุณอนุมัติจะส่งให้ผู้ให้บริการ AI ขออนุญาตแยกก่อนอ่าน/แก้ไฟล์ เปิดเว็บ ควบคุมหน้าจอ หรือรันสคริปต์ ไม่เก็บความจำข้ามงาน\nหยุดฉุกเฉิน Ctrl+Alt+Esc\n' + goal,
+        detail: ui('คำสั่งและข้อมูลที่คุณอนุมัติจะส่งให้ผู้ให้บริการ AI ขออนุญาตแยกก่อนอ่าน/แก้ไฟล์ เปิดเว็บ ควบคุมหน้าจอ หรือรันสคริปต์ ไม่เก็บความจำข้ามงาน\nหยุดฉุกเฉิน Ctrl+Alt+Esc\n') + goal,
       });
       signal.throwIfAborted();
       animate('working');
@@ -853,7 +853,7 @@ function registerIpc() {
         animate('waiting');
         const answer=await dialog.showMessageBox(task.window,{
           type:'warning',buttons:[ui('ไม่อนุญาต'),ui('อนุญาตครั้งนี้'),...(reusable?[ui('อนุญาตตลอดงานนี้')]:[])],defaultId:0,cancelId:0,signal,
-          message:'Caprii ขออนุญาต: '+action.tool,
+          message:ui('Caprii ขออนุญาต: ')+action.tool,
           detail:(reusable?ui('อนุญาตตลอดงานนี้: ใช้จอหรือหน้าต่างเดิมต่อได้จนจบงาน กดหยุด หรือครบ 5 นาที การควบคุมหน้าต่างรวมการพิมพ์ คลิก และส่งแบบฟอร์ม พร้อมส่งภาพจอและชื่อหน้าต่างให้ AI เมื่อเปลี่ยนหน้าต่างหรือจอจะถามใหม่\n\n'):'')+JSON.stringify(action,null,2)
         });
         animate('working');
@@ -873,7 +873,7 @@ function registerIpc() {
       });
       const safeSummary=require('./task-result').taskResultText(result,resolveLang(config.load().lang));
       task.finish({ ...result,summary:safeSummary, state: result.verified ? 'done' : 'partial' });
-      return { ok: true, text: safeSummary + '\nผลตรวจ: ผ่าน ' + result.checks.filter(c=>c.passed).length + ' จาก ' + result.checks.length + ' รายการ', verified: result.verified };
+      return { ok: true, text: safeSummary + ui('\nผลตรวจ: ผ่าน ') + result.checks.filter(c=>c.passed).length + ui(' จาก ') + result.checks.length + ui(' รายการ'), verified: result.verified };
     } catch (err) {
       if(signal.aborted)animate('cancelled');
       const error = abort.signal.aborted ? ui('หยุดงานแล้ว') : signal.aborted ? ui('หมดเวลางาน 5 นาที') : err.message;

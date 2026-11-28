@@ -371,7 +371,7 @@ export class Chat {
           if(result.clarification)this.lastMedia={...this.lastMedia,awaiting:result.clarification,choices:result.choices||[]};
           if(this.turn===id)this.panel.stream(result.text+(result.choices?.length?'\n'+result.choices.map(x=>typeof x==='string'?x:x.title+(x.artists?.length?' — '+x.artists.join(', '):'')).join('\n'):''),{done:true});
         }
-      }catch(error){if(this.turn===id)this.panel.stream('คำสั่งสื่อยังไม่สำเร็จ: '+this.errorText(error.message),{done:true});}
+      }catch(error){if(this.turn===id)this.panel.stream(this.tr('คำสั่งสื่อยังไม่สำเร็จ: ')+this.errorText(error.message),{done:true});}
       finally{if(this.turn===id){this.turn=0;this.panel.setChatBusy(false);}}
       return;
     }
@@ -485,8 +485,8 @@ export class Chat {
   removeImage(){if(this.attachment)this.host.chatRemoveImage?.(this.attachment.id);this.attachment=null;this.panel.setAttachment?.(null);}
   async sendImage(text){
     const attachment=this.attachment,id=Date.now(),prompt=text.trim()||(this.brain.lang==='en'?'Describe the attached image.':this.tr('ช่วยอธิบายรูปที่แนบนี้เป็นภาษาไทย'));
-    this.turn=id;this.answer='';this.panel.setChatBusy(true);this.panel.setActions([]);this.panel.chatTurn({quote:'[รูป: '+attachment.name+'] '+prompt,face:'look'});this.capri.pulse();
-    this.history.push({role:'user',content:'[แนบรูป: '+attachment.name+'] '+prompt});
+    this.turn=id;this.answer='';this.panel.setChatBusy(true);this.panel.setActions([]);this.panel.chatTurn({quote:(this.brain.lang==='en'?'[Image: ':'[รูป: ')+attachment.name+'] '+prompt,face:'look'});this.capri.pulse();
+    this.history.push({role:'user',content:(this.brain.lang==='en'?'[Attached image: ':'[แนบรูป: ')+attachment.name+'] '+prompt});
     const result=await this.host.chatImageSend({id,attachmentId:attachment.id,prompt,persona:this.lookPersona()}).catch(()=>({ok:false,error:this.tr('เชื่อมต่อแอปไม่ได้ กรุณาลองใหม่')}));
     if(this.turn!==id)return;
     this.turn=0;this.panel.setChatBusy(false);
