@@ -9,9 +9,9 @@ async function completeYouTube({value,text,lang='th',request,signal}){
  if(target.pathname==='/results'&&text.includes(value.target))return null;
  const search=query=>validateMediaIntent({media:{service:'youtube',action:'search',query}},{text});
  const query=value.media?.service==='youtube'&&value.media.action==='search'?value.media.query:value.searchQuery??value.query??target.searchParams.get('search_query');
- if(query!==undefined&&query!==null)return search(query);
+ if(query!==undefined&&query!==null&&!(typeof query==='string'&&!query.trim()))return search(query);
  if(!['/',''].includes(target.pathname))return null;
- if(value.websiteAction==='search')throw Error('YouTube search query is missing');
+ if(value.websiteAction==='search'||value.media?.service==='youtube'&&value.media.action==='search')throw Error('YouTube search query is missing');
  if(value.websiteAction==='open')return{route:'website',website:{name:'youtube',url:'https://www.youtube.com/'}};
  // Older/custom models sometimes classify only "open YouTube" and omit the search.
  // Repair that incomplete decision before any website/tool action, not after opening the homepage.

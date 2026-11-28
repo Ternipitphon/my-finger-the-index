@@ -24,3 +24,7 @@ test('repaired Thai/English interpretation reaches actual Chat as ONE full searc
  const {Chat}=await import(moduleUrl(path.join(__dirname,'../src/renderer/js/chat.js')));
  for(const[lang,text]of [['en','Open YouTube and search for limbus'],['th','เปิด YouTube แล้วค้นหา limbus']]){let calls=0;const opened=[],c=new Chat({brain:{lang},capri:{pulse(){}},voice:{},panel:{setChatBusy(){},setActions(){},chatTurn(){},stream(){},setFace(){}},host:{onChatDelta(){},commandInterpret:async()=>({ok:true,...await interpretCommand({text,lang,request:async()=>JSON.stringify(++calls===1?{route:'website',confidence:1,target:'youtube'}:{action:'search',query:'limbus'})})}),openSite:async url=>{opened.push(url);return true;},mediaRun:()=>{throw Error('No Spotify action');}}});c.open=true;c.remember=()=>{};c.listApps=()=>{};c.asked=()=>{throw Error('No keyword dispatch');};await c.send(text);assert.deepEqual(opened,['https://www.youtube.com/results?search_query=limbus']);assert.equal(calls,2);assert.equal(c.turn,0);}
 });
+
+test('unused empty query fields do not break a plain open, but explicit search cannot lose its query',async()=>{
+ for(const websiteAction of ['open','search']){const r=await interpretCommand({text:'Open YouTube',lang:'en',request:async()=>JSON.stringify({route:'website',confidence:1,target:'youtube',websiteAction,query:''})});assert.equal(r.route,websiteAction==='open'?'website':'clarify');}
+});
